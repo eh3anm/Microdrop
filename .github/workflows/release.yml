@@ -50,7 +50,7 @@ jobs:
           cp target/x86_64-unknown-linux-gnu/release/mdrop "${STAGE}/"
           cp target/x86_64-unknown-linux-gnu/release/microdrop-gui "${STAGE}/"
           cp target/x86_64-unknown-linux-gnu/release/microdrop-stub "${STAGE}/"
-          cp LICENSE README.md "${STAGE}/"
+          cp assets/icon.png LICENSE README.md "${STAGE}/"
           tar -C dist -czf "artifacts/microdrop-${TAG}-linux-x86_64.tar.gz" "microdrop-${TAG}-linux-x86_64"
           cp target/x86_64-unknown-linux-gnu/release/microdrop-stub "artifacts/microdrop-stub-linux-x86_64"
       - uses: actions/upload-artifact@v4
@@ -80,7 +80,7 @@ jobs:
           Copy-Item "target\x86_64-pc-windows-msvc\release\mdrop.exe" $stage
           Copy-Item "target\x86_64-pc-windows-msvc\release\microdrop-gui.exe" $stage
           Copy-Item "target\x86_64-pc-windows-msvc\release\microdrop-stub.exe" $stage
-          Copy-Item "LICENSE", "README.md" $stage
+          Copy-Item "assets\icon.ico", "LICENSE", "README.md" $stage
           Compress-Archive -Path $stage -DestinationPath "artifacts\microdrop-$tag-windows-x86_64.zip"
           Copy-Item "target\x86_64-pc-windows-msvc\release\microdrop-stub.exe" "artifacts\microdrop-stub-windows-x86_64.exe"
       - uses: actions/upload-artifact@v4
@@ -116,7 +116,7 @@ jobs:
               -output "${STAGE}/${bin}"
             chmod +x "${STAGE}/${bin}"
           done
-          cp LICENSE README.md "${STAGE}/"
+          cp assets/icon.icns LICENSE README.md "${STAGE}/"
           tar -C dist -czf "artifacts/microdrop-${TAG}-macos-universal.tar.gz" "microdrop-${TAG}-macos-universal"
           cp "${STAGE}/microdrop-stub" "artifacts/microdrop-stub-macos-universal"
       - uses: actions/upload-artifact@v4

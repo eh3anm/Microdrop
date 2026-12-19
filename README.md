@@ -1,10 +1,18 @@
-# MicroDrop
+<p align="center">
+  <img src="assets/icon.png" alt="MicroDrop Logo" width="128" height="128" />
+</p>
 
-[![CI](https://github.com/eh3anm/Microdrop/actions/workflows/ci.yml/badge.svg)](https://github.com/eh3anm/Microdrop/actions/workflows/ci.yml)
-[![Release](https://github.com/eh3anm/Microdrop/actions/workflows/release.yml/badge.svg)](https://github.com/eh3anm/Microdrop/actions/workflows/release.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+<h1 align="center">MicroDrop</h1>
 
-**Just drop your firmware on any MCU.**
+<p align="center">
+  <strong>Just drop your firmware on any MCU.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/eh3anm/Microdrop/actions/workflows/ci.yml"><img src="https://github.com/eh3anm/Microdrop/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/eh3anm/Microdrop/actions/workflows/release.yml"><img src="https://github.com/eh3anm/Microdrop/actions/workflows/release.yml/badge.svg" alt="Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
+</p>
 
 MicroDrop is an open-source, cross-platform, all-in-one microcontroller flashing tool written in Rust. It combines fast CLI workflows, a lightweight native desktop GUI (`egui`), automatic cable/probe detection, and a **1-click standalone flasher exporter** (`MDROP_V1`) so end-users can update device firmware without installing drivers, toolchains, or MicroDrop itself.
 

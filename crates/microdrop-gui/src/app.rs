@@ -105,12 +105,25 @@ pub struct MicrodropApp {
     progress_label: String,
     worker_rx: Option<Receiver<WorkerEvent>>,
     logs: Vec<LogEntry>,
+    logo_texture: Option<egui::TextureHandle>,
 }
 
 impl MicrodropApp {
     /// Constructs a new [`MicrodropApp`] and performs an initial hardware discovery scan.
-    pub fn new(_cc: &eframe::CreationContext<'_>) -> Self {
-        Self::new_headless()
+    pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
+        let mut app = Self::new_headless();
+        if let Ok(icon) = eframe::icon_data::from_png_bytes(crate::APP_ICON_PNG) {
+            let color_image = egui::ColorImage::from_rgba_unmultiplied(
+                [icon.width as usize, icon.height as usize],
+                &icon.rgba,
+            );
+            app.logo_texture = Some(cc.egui_ctx.load_texture(
+                "microdrop_logo",
+                color_image,
+                egui::TextureOptions::LINEAR,
+            ));
+        }
+        app
     }
 
     /// Constructs the application state without requiring an active `eframe` GL context (used by
@@ -137,6 +150,7 @@ impl MicrodropApp {
             progress_label: "Idle".to_string(),
             worker_rx: None,
             logs: Vec::new(),
+            logo_texture: None,
         };
         app.log(
             LogLevel::Info,
@@ -476,6 +490,9 @@ impl eframe::App for MicrodropApp {
         egui::TopBottomPanel::top("header_panel").show(ctx, |ui| {
             ui.add_space(4.0);
             ui.horizontal(|ui| {
+                if let Some(tex) = &self.logo_texture {
+                    ui.add(egui::Image::new((tex.id(), Vec2::splat(28.0))));
+                }
                 ui.heading(RichText::new("MicroDrop").strong());
                 ui.label(
                     RichText::new(format!(
@@ -1014,6 +1031,14 @@ mod tests {
     use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
     use super::*;
+
+    #[test]
+    fn embedded_icon_decodes_cleanly() {
+        let icon = eframe::icon_data::from_png_bytes(crate::APP_ICON_PNG).unwrap();
+        assert_eq!(icon.width, 128);
+        assert_eq!(icon.height, 128);
+        assert_eq!(icon.rgba.len(), 128 * 128 * 4);
+    }
 
     #[test]
     fn parses_hex_and_decimal_base_addresses() {
