@@ -1,4 +1,6 @@
-//! `mdrop` — MicroDrop command-line interface.
+//! `mdrop` — MicroDrop command-line interface and interactive Terminal UI (`mdrop tui`).
+
+mod tui;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -23,6 +25,12 @@ pub struct Cli {
 /// Top-level `mdrop` subcommands.
 #[derive(Debug, Subcommand)]
 pub enum Commands {
+    /// Launch the interactive Terminal User Interface (TUI) dashboard.
+    Tui {
+        /// Optional firmware file (`.hex`, `.bin`, `.elf`) to pre-load on startup.
+        file: Option<PathBuf>,
+    },
+
     /// Detect connected USB-to-TTL serial cables and SWD/JTAG debug probes.
     List,
 
@@ -334,6 +342,13 @@ fn main() -> ExitCode {
     let cli = Cli::parse();
 
     match cli.command {
+        Commands::Tui { file } => match tui::run_tui(file) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(err) => {
+                eprintln!("TUI error: {err}");
+                ExitCode::FAILURE
+            }
+        },
         Commands::List => match discover_devices() {
             Ok(devices) => {
                 print_devices(&devices);
@@ -595,5 +610,14 @@ mod tests {
     fn parses_list_command() {
         let cli = Cli::try_parse_from(["mdrop", "list"]).unwrap();
         assert!(matches!(cli.command, Commands::List));
+    }
+
+    #[test]
+    fn parses_tui_command() {
+        let cli = Cli::try_parse_from(["mdrop", "tui", "blink.hex"]).unwrap();
+        match cli.command {
+            Commands::Tui { file } => assert_eq!(file, Some(PathBuf::from("blink.hex"))),
+            _ => panic!("expected Tui subcommand"),
+        }
     }
 }

@@ -8,7 +8,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.92"
 license = "MIT"
@@ -18,10 +18,12 @@ repository = "https://github.com/eh3anm/Microdrop"
 [workspace.dependencies]
 microdrop-core = { path = "crates/microdrop-core" }
 clap = { version = "4.5", features = ["derive"] }
+crossterm = "0.29"
 eframe = "0.33"
 goblin = { version = "0.9", default-features = false, features = ["elf32", "elf64", "endian_fd"] }
 ihex = "3.0"
 probe-rs = { version = "0.32", default-features = false, features = ["builtin-targets", "cmsisdap_v1"] }
+ratatui = "0.30"
 rfd = "0.18"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"

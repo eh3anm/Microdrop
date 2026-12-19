@@ -14,4 +14,6 @@ path = "src/main.rs"
 
 [dependencies]
 clap.workspace = true
+crossterm.workspace = true
 microdrop-core.workspace = true
+ratatui.workspace = true

@@ -27,6 +27,7 @@ MicroDrop is an open-source, cross-platform, all-in-one microcontroller flashing
   - **STM32 / ARM Cortex-M SWD** (`ProbeRsFlasher`): Powered by `probe-rs` with built-in target definitions, connect-under-reset support, sector erase/program/verify progress reporting, and core reset.
 - **1-Click Standalone Flasher Exporter (`MDROP_V1`)**: Bundles any validated firmware + configuration onto a prebuilt `microdrop-stub` binary for **Windows (x86_64)**, **Linux (x86_64)**, or **macOS (Universal ARM64 + x86_64)** with a CRC-32–verified trailer.
 - **Cross-platform Desktop GUI (`microdrop-gui`)**: Lightweight `egui`/`eframe` desktop app with drag-and-drop firmware loading, live device refresh, non-blocking background flashing, progress bar, activity log, and 1-click standalone export.
+- **Interactive Terminal UI (`mdrop tui`)**: Full-screen `ratatui` keyboard-driven dashboard with live device discovery, interactive firmware file browser, protocol/baud/chip controls, progress gauge, and 1-click stub export — ideal for headless Linux servers and SSH sessions.
 - **Hardware-free Cloud CI Testing**: Includes `MockTransport` (with write-triggered protocol responders, DTR/RTS event recording, and fault/timeout injection) and `MockFlasher` for deterministic unit and integration testing without physical boards.
 
 ---
@@ -38,13 +39,25 @@ MicroDrop is organized as a 4-crate Cargo workspace:
 | Crate | Binary / Type | Responsibility |
 | --- | --- | --- |
 | [`crates/microdrop-core`](crates/microdrop-core) | Library (`microdrop_core`) | Core traits (`Transport`, `Flasher`), `FirmwareImage`, `.hex`/`.bin`/`.elf` parsers, hardware discovery, `Stk500Flasher`, `ProbeRsFlasher`, `MDROP_V1` stub reader/exporter, and `MockTransport`/`MockFlasher`. |
-| [`crates/microdrop-cli`](crates/microdrop-cli) | Binary (`mdrop`) | Fast `clap`-based CLI supporting `list`, `flash`, and `export`. |
+| [`crates/microdrop-cli`](crates/microdrop-cli) | Binary (`mdrop`) | Fast `clap`-based CLI (`list`, `flash`, `export`) + interactive `ratatui` Terminal UI (`mdrop tui`). |
 | [`crates/microdrop-gui`](crates/microdrop-gui) | Binary (`microdrop-gui`) | Lightweight cross-platform `egui`/`eframe` desktop GUI with drag-and-drop and standalone exporter. |
 | [`crates/microdrop-stub`](crates/microdrop-stub) | Binary (`microdrop-stub`) | Minimal self-contained executable that reads its own appended `MDROP_V1` trailer at runtime to flash an MCU in one click. |
 
 ---
 
 ## Quick Start
+
+### Interactive Terminal UI (`mdrop tui`)
+
+```bash
+# Launch the full-screen terminal dashboard (works over SSH too)
+mdrop tui
+
+# Or pre-load a firmware file immediately
+mdrop tui blink.hex
+```
+
+Keyboard shortcuts: `Tab` switches panels (`1` Devices, `2` Firmware Browser, `3` Settings), `↑/↓` or `j/k` navigates, `Enter` opens/loads, `f` flashes, `E` exports a 1-click standalone flasher, `r` rescans devices, `p`/`b`/`t`/`a`/`v`/`e`/`x` toggle settings, and `q` quits.
 
 ### CLI (`mdrop`)
 
