@@ -1,0 +1,14 @@
+[package]
+name = "microdrop-gui"
+description = "Lightweight cross-platform desktop GUI for MicroDrop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+eframe.workspace = true
+microdrop-core.workspace = true
+rfd.workspace = true

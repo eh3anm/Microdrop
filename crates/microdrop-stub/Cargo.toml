@@ -1,0 +1,12 @@
+[package]
+name = "microdrop-stub"
+description = "Minimal self-contained 1-click microcontroller flasher stub reading appended MDROP_V1 payloads"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+microdrop-core.workspace = true

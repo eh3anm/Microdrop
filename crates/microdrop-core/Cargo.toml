@@ -1,0 +1,18 @@
+[package]
+name = "microdrop-core"
+description = "Core firmware parsing, transport abstraction, and microcontroller flashing library for MicroDrop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+goblin.workspace = true
+ihex.workspace = true
+probe-rs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serialport.workspace = true
+thiserror.workspace = true

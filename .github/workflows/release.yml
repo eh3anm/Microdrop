@@ -1,0 +1,144 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-linux:
+    name: Build Linux (x86_64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config \
+            libudev-dev \
+            libusb-1.0-0-dev \
+            libxkbcommon-dev \
+            libwayland-dev \
+            libgtk-3-dev \
+            libxcb-render0-dev \
+            libxcb-shape0-dev \
+            libxcb-xfixes0-dev \
+            libegl1-mesa-dev \
+            libgl1-mesa-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-gnu
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release binaries
+        run: |
+          cargo build --release --target x86_64-unknown-linux-gnu \
+            --bin mdrop --bin microdrop-gui --bin microdrop-stub
+      - name: Package artifacts
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          STAGE="dist/microdrop-${TAG}-linux-x86_64"
+          mkdir -p "${STAGE}" artifacts
+          cp target/x86_64-unknown-linux-gnu/release/mdrop "${STAGE}/"
+          cp target/x86_64-unknown-linux-gnu/release/microdrop-gui "${STAGE}/"
+          cp target/x86_64-unknown-linux-gnu/release/microdrop-stub "${STAGE}/"
+          cp LICENSE README.md "${STAGE}/"
+          tar -C dist -czf "artifacts/microdrop-${TAG}-linux-x86_64.tar.gz" "microdrop-${TAG}-linux-x86_64"
+          cp target/x86_64-unknown-linux-gnu/release/microdrop-stub "artifacts/microdrop-stub-linux-x86_64"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux-x86_64
+          path: artifacts/*
+
+  build-windows:
+    name: Build Windows (x86_64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release binaries
+        run: |
+          cargo build --release --target x86_64-pc-windows-msvc `
+            --bin mdrop --bin microdrop-gui --bin microdrop-stub
+      - name: Package artifacts
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $stage = "dist\microdrop-$tag-windows-x86_64"
+          New-Item -ItemType Directory -Force -Path $stage, "artifacts" | Out-Null
+          Copy-Item "target\x86_64-pc-windows-msvc\release\mdrop.exe" $stage
+          Copy-Item "target\x86_64-pc-windows-msvc\release\microdrop-gui.exe" $stage
+          Copy-Item "target\x86_64-pc-windows-msvc\release\microdrop-stub.exe" $stage
+          Copy-Item "LICENSE", "README.md" $stage
+          Compress-Archive -Path $stage -DestinationPath "artifacts\microdrop-$tag-windows-x86_64.zip"
+          Copy-Item "target\x86_64-pc-windows-msvc\release\microdrop-stub.exe" "artifacts\microdrop-stub-windows-x86_64.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows-x86_64
+          path: artifacts/*
+
+  build-macos:
+    name: Build macOS (Universal ARM64 + x86_64)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release binaries (ARM64 and x86_64)
+        run: |
+          cargo build --release --target aarch64-apple-darwin \
+            --bin mdrop --bin microdrop-gui --bin microdrop-stub
+          cargo build --release --target x86_64-apple-darwin \
+            --bin mdrop --bin microdrop-gui --bin microdrop-stub
+      - name: Create Universal binaries and package artifacts
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          STAGE="dist/microdrop-${TAG}-macos-universal"
+          mkdir -p "${STAGE}" artifacts
+          for bin in mdrop microdrop-gui microdrop-stub; do
+            lipo -create \
+              "target/aarch64-apple-darwin/release/${bin}" \
+              "target/x86_64-apple-darwin/release/${bin}" \
+              -output "${STAGE}/${bin}"
+            chmod +x "${STAGE}/${bin}"
+          done
+          cp LICENSE README.md "${STAGE}/"
+          tar -C dist -czf "artifacts/microdrop-${TAG}-macos-universal.tar.gz" "microdrop-${TAG}-macos-universal"
+          cp "${STAGE}/microdrop-stub" "artifacts/microdrop-stub-macos-universal"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos-universal
+          path: artifacts/*
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-linux, build-windows, build-macos]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+      - name: Generate SHA256 checksums
+        working-directory: release-artifacts
+        run: sha256sum * > SHA256SUMS.txt
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-artifacts/*

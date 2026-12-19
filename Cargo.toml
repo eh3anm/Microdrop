@@ -1,0 +1,34 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/microdrop-core",
+    "crates/microdrop-cli",
+    "crates/microdrop-gui",
+    "crates/microdrop-stub",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+license = "MIT"
+authors = ["Ehsan Khodadust"]
+repository = "https://github.com/eh3anm/Microdrop"
+
+[workspace.dependencies]
+microdrop-core = { path = "crates/microdrop-core" }
+clap = { version = "4.5", features = ["derive"] }
+eframe = "0.33"
+goblin = { version = "0.9", default-features = false, features = ["elf32", "elf64", "endian_fd"] }
+ihex = "3.0"
+probe-rs = { version = "0.32", default-features = false, features = ["builtin-targets", "cmsisdap_v1"] }
+rfd = "0.18"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serialport = "4.10"
+thiserror = "2.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
